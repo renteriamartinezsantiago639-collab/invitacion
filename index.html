@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FELIZ NAVIDAD</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: Georgia, serif;
+      min-height: 100vh;
+      display: flex; align-items: center; justify-content: center;
+      padding: 24px 16px; overflow-x: hidden;
+      color: #f8ecd0;
+      background: radial-gradient(circle at top, #9b111e, #3d0409 75%);
+    }
+    .tarjeta {
+      width: 100%; max-width: 440px; text-align: center;
+      background: #0f3b2c; padding: 34px 22px;
+      border: 2px solid #e5c069; border-radius: 200px 200px 18px 18px;
+      outline: 1px solid #e5c069; outline-offset: -10px;
+      box-shadow: 0 18px 45px rgba(0,0,0,.55);
+    }
+    [hidden] { display: none !important; }
+    .icono { font-size: 70px; }
+    h1 { font-size: 38px; color: #e5c069; margin: 10px 0; letter-spacing: 2px; }
+    h2 { font-size: 21px; font-weight: normal; font-style: italic; margin: 10px 0; }
+    p { font-size: 17px; line-height: 1.5; margin: 10px 8px; }
+    hr { border: 0; border-top: 1px solid #e5c069; width: 60%; margin: 20px auto; opacity: .6; }
+    .datos { font-size: 19px; line-height: 2; }
+    #cuenta { display: flex; justify-content: center; gap: 8px; margin: 16px 0; }
+    .caja { background: #f8ecd0; color: #7a0b14; border-radius: 10px; width: 66px; padding: 8px 0; }
+    .caja b { display: block; font-size: 25px; }
+    .caja span { font-size: 12px; }
+    button {
+      font: bold 17px Georgia, serif; cursor: pointer;
+      background: #e5c069; color: #3d0409;
+      border: 0; border-radius: 30px; padding: 12px 26px; margin-top: 12px;
+    }
+    button:hover { background: #fff1c4; }
+    #sorpresa { min-height: 52px; font-style: italic; }
+    #interior { animation: abrir .8s ease; }
+    @keyframes abrir { from { opacity: 0; transform: scale(.85); } }
+    .cae { position: fixed; top: -40px; pointer-events: none; animation: caer linear forwards; }
+    @keyframes caer { to { transform: translateY(110vh) rotate(360deg); } }
+  </style>
+</head>
+<body>
+  <main class="tarjeta">
+
+    <div id="portada">
+      <div class="icono"></div>
+      <h1>FELIZ NAVIDAD</h1>
+      <h2>Tienes una invitación especial</h2>
+      <button id="btnAbrir">Abrir invitación</button>
+    </div>
+
+    <div id="interior" hidden>
+      <div class="icono">🎄</div>
+      <h1>¡Se armó la posada!</h1>
+      <p>¡La Navidad se acerca y queremos celebrar contigo! Te invitamos a nuestra cena navideña.</p>
+      <hr>
+      <div class="datos">
+         Jueves 3 de diciembre<br>
+         11:00 PM<br>
+         Lugar: mi casa
+      </div>
+      <div id="cuenta" aria-label="Cuenta regresiva"></div>
+      <hr>
+      <p>Por favor confírmame lo antes posible si puedes asistir, para tener todo listo. ¡Te esperamos!</p>
+      <button id="btnRegalo"> Ver mi deseo navideño</button>
+      <p id="sorpresa" aria-live="polite"></p>
+    </div>
+
+  </main>
+
+  <script>
+    // Nieve y confeti
+    function soltar(figura, tamano, segundos) {
+      const s = document.createElement('span');
+      s.className = 'cae';
+      s.textContent = figura;
+      s.style.left = Math.random() * 95 + 'vw';
+      s.style.fontSize = tamano + 'px';
+      s.style.animationDuration = segundos + 's';
+      document.body.appendChild(s);
+      setTimeout(() => s.remove(), segundos * 1000);
+    }
+    setInterval(() => soltar('❄', 10 + Math.random() * 16, 6 + Math.random() * 4), 300);
+
+    // Abrir la tarjeta
+    document.getElementById('btnAbrir').onclick = () => {
+      document.getElementById('portada').hidden = true;
+      document.getElementById('interior').hidden = false;
+      const figuras = ['🎄', '⭐', '🎁', '🔔', '🍬'];
+      for (let i = 0; i < 30; i++) soltar(figuras[i % 5], 26, 2 + Math.random() * 2);
+    };
+
+    // Deseos
+    const mensajes = [
+      '¡Que tu Navidad esté llena de alegría!',
+      'Que no te falten el ponche ni los buenos momentos.',
+      '¡Que se cumplan todos tus deseos!'
+    ];
+    let turno = 0;
+    document.getElementById('btnRegalo').onclick = () => {
+      document.getElementById('sorpresa').textContent = mensajes[turno++ % mensajes.length];
+    };
+
+    // Cuenta regresiva (hora del centro de México)
+    const fiesta = new Date('2026-12-03T23:00:00-06:00');
+    function contar() {
+      const falta = fiesta - new Date();
+      const cuenta = document.getElementById('cuenta');
+      if (falta <= 0) { cuenta.textContent = '¡Llegó la hora de la posada!'; return; }
+      const partes = [
+        [Math.floor(falta / 86400000), 'días'],
+        [Math.floor(falta / 3600000) % 24, 'horas'],
+        [Math.floor(falta / 60000) % 60, 'min'],
+        [Math.floor(falta / 1000) % 60, 'seg']
+      ];
+      cuenta.innerHTML = partes.map(([n, t]) => `<div class="caja"><b>${n}</b><span>${t}</span></div>`).join('');
+    }
+    contar();
+    setInterval(contar, 1000);
+  </script>
+</body>
+</html>
